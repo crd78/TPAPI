@@ -1,0 +1,14 @@
+fastapi>=0.110.0
+uvicorn[standard]
+sqlalchemy>=2.0.0
+alembic
+pydantic>=2.0.0
+pydantic-settings
+python-jose[cryptography]
+bcrypt>=4.0.0
+python-multipart
+requests
+httpx
+pytest
+pandas
+email-validator

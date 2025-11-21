@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoTrack - Environmental Data Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+        }
+
+        .auth-section, .dashboard {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+            margin-left: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-danger {
+            background: #ff4757;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ee5a6f;
+        }
+
+        .btn-success {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #27ae60;
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            font-weight: 600;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table th, table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        table th {
+            background: #f5f5f5;
+            font-weight: 600;
+            color: #333;
+        }
+
+        table tr:hover {
+            background: #f9f9f9;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .pagination button {
+            padding: 8px 16px;
+            border: 1px solid #e0e0e0;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination button:not(:disabled):hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .pagination .page-info {
+            color: #666;
+            font-weight: 600;
+        }
+
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .source-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .source-openmeteo {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .source-openaq {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .source-openweather {
+            background: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .admin-panel {
+            background: #fff9e6;
+            border: 2px solid #ffd93d;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .admin-panel h2 {
+            color: #f39c12;
+            margin-bottom: 15px;
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌍 EcoTrack Dashboard</h1>
+            <p>Environmental Data Monitoring & Analysis</p>
+        </div>
+
+        <!-- Auth Section -->
+        <div id="authSection" class="auth-section">
+            <div class="tabs">
+                <button class="tab active" onclick="showAuthTab('login')">Connexion</button>
+                <button class="tab" onclick="showAuthTab('register')">Inscription</button>
+            </div>
+
+            <div id="alertContainer"></div>
+
+            <!-- Login Form -->
+            <div id="loginForm">
+                <h2 style="margin-bottom: 20px;">Connexion</h2>
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="loginEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mot de passe</label>
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Se connecter</button>
+                </form>
+            </div>
+
+            <!-- Register Form -->
+            <div id="registerForm" class="hidden">
+                <h2 style="margin-bottom: 20px;">Inscription</h2>
+                <form onsubmit="handleRegister(event)">
+                    <div class="form-group">
+                        <label>Nom d'utilisateur</label>
+                        <input type="text" id="registerUsername" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="registerEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mot de passe</label>
+                        <input type="password" id="registerPassword" required minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label>Rôle</label>
+                        <select id="registerRole">
+                            <option value="user">Utilisateur</option>
+                            <option value="admin">Administrateur</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">S'inscrire</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboard" class="dashboard hidden">
+            <div class="user-info">
+                <div>
+                    <strong>Connecté en tant que:</strong> <span id="userEmail"></span>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="handleLogout()">Déconnexion</button>
+            </div>
+
+            <!-- Admin Panel (visible uniquement pour les admins) -->
+            <div id="adminPanel" class="admin-panel hidden">
+                <h2>👑 Panneau Administrateur</h2>
+                <div class="admin-actions">
+                    <button class="btn btn-success" onclick="runIngestion()">🔄 Lancer Ingestion</button>
+                    <button class="btn btn-primary" onclick="showUsersManagement()">👥 Gérer les Utilisateurs</button>
+                    <button class="btn btn-primary" onclick="showSourcesManagement()">📊 Gérer les Sources</button>
+                    <button class="btn btn-primary" onclick="showZonesManagement()">🗺️ Gérer les Zones</button>
+                </div>
+            </div>
+
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <h3>Total Indicateurs</h3>
+                    <div class="value" id="totalIndicators">-</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Sources de Données</h3>
+                    <div class="value" id="totalSources">-</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Zones</h3>
+                    <div class="value" id="totalZones">-</div>
+                </div>
+                <div class="stat-card" id="usersStatCard" style="display: none;">
+                    <h3>Utilisateurs (Admin)</h3>
+                    <div class="value" id="totalUsers">-</div>
+                </div>
+            </div>
+
+            <div class="section-title">
+                <h2>Données Environnementales</h2>
+                <button class="btn btn-secondary btn-sm" id="exportBtn" style="display: none;" onclick="exportData()">📥 Exporter CSV</button>
+            </div>
+
+            <div class="filters">
+                <div class="form-group">
+                    <label>Type</label>
+                    <select id="filterType">
+                        <option value="">Tous</option>
+                        <option value="pm10">PM10</option>
+                        <option value="pm2_5">PM2.5</option>
+                        <option value="carbon_monoxide">CO</option>
+                        <option value="no2">NO2</option>
+                        <option value="o3">O3</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Date début</label>
+                    <input type="date" id="filterFromDate">
+                </div>
+                <div class="form-group">
+                    <label>Date fin</label>
+                    <input type="date" id="filterToDate">
+                </div>
+                <div class="form-group" style="display: flex; align-items: flex-end;">
+                    <button class="btn btn-primary" onclick="loadIndicators(1)" style="width: 100%;">Filtrer</button>
+                </div>
+            </div>
+
+            <div id="loadingIndicator" class="loading hidden">
+                <div class="spinner"></div>
+                <p>Chargement des données...</p>
+            </div>
+
+            <div class="table-container">
+                <table id="indicatorsTable">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Valeur</th>
+                            <th>Unité</th>
+                            <th>Source</th>
+                            <th>Zone</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="indicatorsBody">
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination" id="pagination">
+                <button id="prevPage" onclick="changePage(-1)">Précédent</button>
+                <span class="page-info">
+                    Page <span id="currentPage">1</span> sur <span id="totalPages">1</span>
+                </span>
+                <button id="nextPage" onclick="changePage(1)">Suivant</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api/v1';
+        let token = localStorage.getItem('token');
+        let currentUser = null;
+        let currentPage = 1;
+        let totalPages = 1;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            if (token) {
+                loadDashboard();
+            }
+        });
+
+        function showAlert(message, type = 'success') {
+            const alertContainer = document.getElementById('alertContainer');
+            alertContainer.innerHTML = `
+                <div class="alert alert-${type}">
+                    ${message}
+                </div>
+            `;
+            setTimeout(() => {
+                alertContainer.innerHTML = '';
+            }, 5000);
+        }
+
+        function showAuthTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => {
+                if ((tab === 'login' && t.textContent === 'Connexion') ||
+                    (tab === 'register' && t.textContent === 'Inscription')) {
+                    t.classList.add('active');
+                }
+            });
+            document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+            document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
+        }
+
+        async function handleRegister(event) {
+            event.preventDefault();
+            
+            const userData = {
+                username: document.getElementById('registerUsername').value,
+                email: document.getElementById('registerEmail').value,
+                password: document.getElementById('registerPassword').value,
+                role: document.getElementById('registerRole').value,
+                is_active: true
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(userData)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Erreur lors de l\'inscription');
+                }
+
+                showAlert('Inscription réussie ! Vous pouvez maintenant vous connecter.', 'success');
+                showAuthTab('login');
+                event.target.reset();
+            } catch (error) {
+                showAlert(error.message, 'error');
+            }
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            
+            const formData = new FormData();
+            formData.append('username', document.getElementById('loginEmail').value);
+            formData.append('password', document.getElementById('loginPassword').value);
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error('Email ou mot de passe incorrect');
+                }
+
+                const data = await response.json();
+                token = data.access_token;
+                localStorage.setItem('token', token);
+                
+                await fetchCurrentUser();
+                loadDashboard();
+            } catch (error) {
+                showAlert(error.message, 'error');
+            }
+        }
+
+        async function fetchCurrentUser() {
+            try {
+                const response = await fetch(`${API_BASE}/users/me`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.ok) {
+                    currentUser = await response.json();
+                }
+            } catch (error) {
+                console.error('Error fetching user:', error);
+            }
+        }
+
+        function handleLogout() {
+            token = null;
+            currentUser = null;
+            localStorage.removeItem('token');
+            document.getElementById('authSection').classList.remove('hidden');
+            document.getElementById('dashboard').classList.add('hidden');
+        }
+
+        async function loadDashboard() {
+            document.getElementById('authSection').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+
+            if (!currentUser) {
+                await fetchCurrentUser();
+            }
+
+            const userInfoText = currentUser ? 
+                `${currentUser.email} (${currentUser.role === 'admin' ? '👑 Admin' : '👤 Utilisateur'})` : 
+                'Utilisateur connecté';
+            document.getElementById('userEmail').textContent = userInfoText;
+
+            updateUIBasedOnRole();
+            await loadStats();
+            await loadIndicators(1);
+        }
+
+        function updateUIBasedOnRole() {
+            const isAdmin = currentUser && currentUser.role === 'admin';
+            
+            // Afficher le panneau admin
+            document.getElementById('adminPanel').classList.toggle('hidden', !isAdmin);
+            
+            // Afficher la stat des utilisateurs pour les admins
+            document.getElementById('usersStatCard').style.display = isAdmin ? 'block' : 'none';
+            
+            // Afficher le bouton d'export pour les admins
+            document.getElementById('exportBtn').style.display = isAdmin ? 'block' : 'none';
+            
+            // Afficher un badge admin
+            const userInfoDiv = document.querySelector('.user-info div');
+            if (isAdmin && !document.getElementById('adminBadge')) {
+                const badge = document.createElement('span');
+                badge.id = 'adminBadge';
+                badge.style.cssText = 'background: #ff6b6b; color: white; padding: 4px 12px; border-radius: 20px; font-size: 12px; margin-left: 10px; font-weight: 600;';
+                badge.textContent = 'ADMIN';
+                userInfoDiv.appendChild(badge);
+            }
+        }
+
+        async function loadStats() {
+            try {
+                const headers = { 'Authorization': `Bearer ${token}` };
+                
+                const promises = [
+                    fetch(`${API_BASE}/sources/`, { headers }),
+                    fetch(`${API_BASE}/zones/`, { headers })
+                ];
+
+                // Charger les utilisateurs si admin
+                if (currentUser && currentUser.role === 'admin') {
+                    promises.push(fetch(`${API_BASE}/users/`, { headers }));
+                }
+
+                const responses = await Promise.all(promises);
+                const [sources, zones, users] = await Promise.all(responses.map(r => r.json()));
+
+                document.getElementById('totalSources').textContent = sources.length;
+                document.getElementById('totalZones').textContent = zones.length;
+                
+                if (users) {
+                    document.getElementById('totalUsers').textContent = users.length;
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        async function loadIndicators(page = 1) {
+            document.getElementById('loadingIndicator').classList.remove('hidden');
+            
+            const params = new URLSearchParams({
+                page: page,
+                per_page: 20
+            });
+
+            const type = document.getElementById('filterType').value;
+            if (type) params.append('type', type);
+            
+            const fromDate = document.getElementById('filterFromDate').value;
+            if (fromDate) params.append('from_date', fromDate);
+            
+            const toDate = document.getElementById('filterToDate').value;
+            if (toDate) params.append('to_date', toDate);
+
+            try {
+                const response = await fetch(`${API_BASE}/indicators/?${params}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!response.ok) throw new Error('Erreur lors du chargement des données');
+
+                const result = await response.json();
+                
+                console.log('API Response:', result); // DEBUG - voir la structure exacte
+                
+                // ⚠️ Adapter selon la vraie structure de votre API
+                const indicators = result.data || result;
+                const pagination = result.pagination || result;
+                
+                document.getElementById('totalIndicators').textContent = pagination.total || indicators.length;
+                
+                const tbody = document.getElementById('indicatorsBody');
+                tbody.innerHTML = indicators.map(indicator => {
+                    const source = indicator.meta_data?.source || 'Unknown';
+                    const sourceClass = source.toLowerCase().replace(/[^a-z]/g, '');
+                    const date = new Date(indicator.timestamp).toLocaleString('fr-FR');
+                    
+                    return `
+                        <tr>
+                            <td><strong>${indicator.type}</strong></td>
+                            <td>${indicator.value?.toFixed(2) || 'N/A'}</td>
+                            <td>${indicator.unit}</td>
+                            <td><span class="source-badge source-${sourceClass}">${source}</span></td>
+                            <td>${indicator.zone_id || 'N/A'}</td>
+                            <td>${date}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+                currentPage = pagination.page || page;
+                totalPages = pagination.total_pages || 1;
+                document.getElementById('currentPage').textContent = currentPage;
+                document.getElementById('totalPages').textContent = totalPages;
+                document.getElementById('prevPage').disabled = currentPage <= 1;
+                document.getElementById('nextPage').disabled = currentPage >= totalPages;
+
+            } catch (error) {
+                console.error('Load indicators error:', error);
+                showAlert(error.message, 'error');
+            } finally {
+                document.getElementById('loadingIndicator').classList.add('hidden');
+            }
+        }
+
+        function changePage(delta) {
+            const newPage = currentPage + delta;
+            if (newPage >= 1 && newPage <= totalPages) {
+                loadIndicators(newPage);
+            }
+        }
+
+        // Admin functions
+        async function runIngestion() {
+            if (!confirm('Lancer l\'ingestion des données ? Cela peut prendre quelques secondes.')) return;
+            
+            // Vérifier que le token existe
+            if (!token) {
+                showAlert('Session expirée. Veuillez vous reconnecter.', 'error');
+                handleLogout();
+                return;
+            }
+            
+            try {
+                showAlert('Ingestion en cours...', 'success');
+                
+                console.log('Sending ingestion request with token:', token.substring(0, 20) + '...'); // DEBUG
+                
+                const response = await fetch(`${API_BASE}/ingestion/run`, {
+                    method: 'POST',
+                    headers: { 
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                console.log('Ingestion response status:', response.status); // DEBUG
+
+                if (response.status === 401) {
+                    showAlert('Session expirée. Veuillez vous reconnecter.', 'error');
+                    handleLogout();
+                    return;
+                }
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Erreur lors de l\'ingestion');
+                }
+
+                const result = await response.json();
+                showAlert(`✅ ${result.message || 'Ingestion lancée avec succès !'}`, 'success');
+                
+                // Recharger les stats et données après 3 secondes
+                setTimeout(async () => {
+                    await loadStats();
+                    await loadIndicators(1);
+                    showAlert('Données actualisées !', 'success');
+                }, 3000);
+            } catch (error) {
+                showAlert(error.message, 'error');
+                console.error('Erreur ingestion:', error);
+            }
+        }
+
+        async function showUsersManagement() {
+            try {
+                const response = await fetch(`${API_BASE}/users/`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!response.ok) throw new Error('Erreur lors du chargement des utilisateurs');
+
+                const users = await response.json();
+                
+                const modal = document.createElement('div');
+                modal.id = 'usersModal';
+                modal.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: rgba(0,0,0,0.5);
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    z-index: 1000;
+                `;
+                
+                modal.innerHTML = `
+                    <div style="background: white; padding: 30px; border-radius: 15px; max-width: 900px; max-height: 80vh; overflow-y: auto; width: 90%;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h2>👥 Gestion des Utilisateurs</h2>
+                            <div>
+                                <button onclick="showCreateUserForm()" class="btn btn-success btn-sm">➕ Ajouter</button>
+                                <button onclick="document.getElementById('usersModal').remove()" class="btn btn-danger btn-sm" style="margin-left: 10px;">✕ Fermer</button>
+                            </div>
+                        </div>
+                        <table style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Email</th>
+                                    <th>Rôle</th>
+                                    <th>Actif</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${users.map(user => `
+                                    <tr>
+                                        <td>${user.id}</td>
+                                        <td>${user.email}</td>
+                                        <td><span class="source-badge ${user.role === 'admin' ? 'source-openaq' : 'source-openmeteo'}">${user.role}</span></td>
+                                        <td>${user.is_active ? '✅' : '❌'}</td>
+                                        <td>
+                                            ${user.id !== currentUser.id ? `
+                                                <button onclick="showEditUserForm(${user.id}, '${user.email}', '${user.role}', ${user.is_active})" class="btn btn-primary btn-sm">✏️</button>
+                                                <button onclick="deleteUser(${user.id})" class="btn btn-danger btn-sm" style="margin-left: 5px;">🗑️</button>
+                                            ` : '<span style="color: #999;">Vous</span>'}
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                
+                document.body.appendChild(modal);
+            } catch (error) {
+                showAlert(error.message, 'error');
+            }
+        }
+
+        function showCreateUserForm() {
+            const formHtml = `
+                <div id="userFormModal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: flex; justify-content: center; align-items: center; z-index: 1001;">
+                    <div style="background: white; padding: 30px; border-radius: 15px; max-width: 500px; width: 90%;">
+                        <h3 style="margin-bottom: 20px;">➕ Créer un Utilisateur</h3>
+                        <form onsubmit="createUser(event)">
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" id="newUserEmail" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Mot de passe</label>
+                                <input type="password" id="newUserPassword" required minlength="6">
+                            </div>
+                            <div class="form-group">
+                                <label>Rôle</label>
+                                <select id="newUserRole">
+                                    <option value="user">Utilisateur</option>
+                                    <option value="admin">Administrateur</option>
+                                </select>
+                            </div>
+                            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                                <button type="submit" class="btn btn-success">Créer</button>
+                                <button type="button" onclick="document.getElementById('userFormModal').remove()" class="btn btn-secondary">Annuler</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', formHtml);
+        }
+
+        function showEditUserForm(id, email, role, isActive) {
+            const formHtml = `
+                <div id="userFormModal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: flex; justify-content: center; align-items: center; z-index: 1001;">
+                    <div style="background: white; padding: 30px; border-radius: 15px; max-width: 500px; width: 90%;">
+                        <h3 style="margin-bottom: 20px;">✏️ Modifier l'Utilisateur #${id}</h3>
+                        <form onsubmit="updateUser(event, ${id})">
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" id="editUserEmail" value="${email}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Nouveau mot de passe (laisser vide pour ne pas changer)</label>
+                                <input type="password" id="editUserPassword" minlength="6">
+                            </div>
+                            <div class="form-group">
+                                <label>Rôle</label>
+                                <select id="editUserRole">
+                                    <option value="user" ${role === 'user' ? 'selected' : ''}>Utilisateur</option>
+                                    <option value="admin" ${role === 'admin' ? 'selected' : ''}>Administrateur</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="editUserActive" ${isActive ? 'checked' : ''}>
+                                    Compte actif
+                                </label>
+                            </div>
+                            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                                <button type="button" onclick="document.getElementById('userFormModal').remove()" class="btn btn-secondary">Annuler</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', formHtml);
+        }
+
+        async function createUser(event) {
+            event.preventDefault();
+            
+            const userData = {
+                email: document.getElementById('newUserEmail').value,
+                password: document.getElementById('newUserPassword').value,
+                role: document.getElementById('newUserRole').value,
+                is_active: true
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/users/`, {
+                    method: 'POST',
+                    headers: { 
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(userData)
+                });
+
+                if (!response.ok) throw new Error('Erreur lors de la création');
+
+                showAlert('Utilisateur créé avec succès', 'success');
+                document.getElementById('userFormModal').remove();
+                document.getElementById('usersModal').remove();
+                await showUsersManagement();
+                await loadStats();
+            } catch (error) {
+                showAlert(error.message, 'error');
+            }
+        }
+
+        async function updateUser(event, userId) {
+            event.preventDefault();
+            
+            const updateData = {
+                email: document.getElementById('editUserEmail').value,
+                role: document.getElementById('editUserRole').value,
+                is_active: document.getElementById('editUserActive').checked
+            };
+
+            const password = document.getElementById('editUserPassword').value;
+            if (password) {
+                updateData.password = password;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/users/${userId}`, {
+                    method: 'PUT',
+                    headers: { 
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(updateData)
+                });
+
+                if (!response.ok) throw new Error('Erreur lors de la modification');
+
+                showAlert('Utilisateur modifié avec succès', 'success');
+                document.getElementById('userFormModal').remove();
+                document.getElementById('usersModal').remove();
+                await showUsersManagement();
+            } catch (error) {
+                showAlert(error.message, 'error');
+            }
+        }
+
+        async function deleteUser(userId) {
+            if (!confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?')) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/users/${userId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!response.ok) throw new Error('Erreur lors de la suppression');
+
+                showAlert('Utilisateur supprimé avec succès', 'success');
+                document.getElementById('usersModal').remove();
+                await showUsersManagement();
+                await loadStats();
+            } catch (error) {
+                showAlert(error.message, 'error');
+            }
+        }
+
+        async function showSourcesManagement() {
+            try {
+                const response = await fetch(`${API_BASE}/sources/`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!response.ok) throw new Error('Erreur lors du chargement des sources');
+
+                const sources = await response.json();
+                
+                const modal = document.createElement('div');
+                modal.id = 'sourcesModal';
+                modal.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: rgba(0,0,0,0.5);
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    z-index: 1000;
+                `;
+                
+                modal.innerHTML = `
+                    <div style="background: white; padding: 30px; border-radius: 15px; max-width: 900px; max-height: 80vh; overflow-y: auto; width: 90%;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h2>📊 Gestion des Sources</h2>
+                            <div>
+                                <button onclick="showCreateSourceForm()" class="btn btn-success btn-sm">➕ Ajouter</button>
+                                <button onclick="document.getElementById('sourcesModal').remove()" class="btn btn-danger btn-sm" style="margin-left: 10px;">✕ Fermer</button>
+                            </div>
+                        </div>
+                        <table style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nom</th>
+                                    <th>Type</th>
+                                    <th>URL</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${sources.map(source => `
+                                    <tr>
+                                        <td>${source.id}</td>
+                                        <td>${source.name}</td>
+                                        <td><span class="source-badge source-${source.name.toLowerCase().replace(/[^a-z]/g, '')}">${source.type || 'API'}</span></td>
+                                        <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${source.url || 'N/A'}">${source.url || 'N/A'}</td>
+                                        <td>
+                                            <button onclick='showEditSourceForm(${JSON.stringify(source)})' class="btn btn-primary btn-sm">✏️</button>
+                                            <button onclick="deleteSource(${source.id})" class="btn btn-danger btn-sm" style="margin-left: 5px;">🗑️</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                
+                document.body.appendChild(modal);
+            } catch (error) {
+                showAlert(error.message, 'error');
+            }
+        }
+
+        function showCreateSourceForm() {
+            const formHtml = `
+                <div id="sourceFormModal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: flex; justify-content: center; align-items: center; z-index: 1001;">
+                    <div style="background: white; padding: 30px; border-radius: 15px; max-width: 500px; width: 90%;">
+                        <h3 style="margin-bottom: 20px;">➕ Créer une Source</h3>
+                        <form onsubmit="createSource(event)">
+                            <div class="form-group">
+                                <label>Nom</label>
+                                <input type="text" id="newSourceName" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Type</label>
+                                <input type="text" id="newSourceType" placeholder="API, CSV, etc." required>
+                            </div>
+                            <div class="form-group">
+                                <label>URL</label>
+                                <input type="url" id="newSourceUrl">
+                            </div>
+                            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                                <button type="submit" class="btn btn-success">Créer</button>
+                                <button type="button" onclick="document.getElementById('sourceFormModal').remove()" class="btn btn-secondary">Annuler</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', formHtml);
+        }
+
+        function showEditSourceForm(source) {
+            const formHtml = `
+                <div id="sourceFormModal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: flex; justify-content: center; align-items: center; z-index: 1001;">
+                    <div style="background: white; padding: 30px; border-radius: 15px; max-width: 500px; width: 90%;">
+                        <h3 style="margin-bottom: 20px;">✏️ Modifier la Source #${source.id}</h3>
+                        <form onsubmit="updateSource(event, ${source.id})">
+                            <div class="form-group">
+                                <label>Nom</label>
+                                <input type="text" id="editSourceName" value="${source.name}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Type</label>
+                                <input type="text" id="editSourceType" value="${source.type || ''}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>URL</label>
+                                <input type="url" id="editSourceUrl" value="${source.url || ''}">
+                            </div>
+                            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                                <button type="button" onclick="document.getElementById('sourceFormModal').remove()" class="btn btn-secondary">Annuler</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', formHtml);
+        }
+
+        async function createSource(event) {
+            event.preventDefault();
+            
+            const sourceData = {
+                name: document.getElementById('newSourceName').value,
+                source_type: document.getElementById('newSourceType').value,  // ⚠️ source_type au lieu de type
+                url: document.getElementById('newSourceUrl').value || null
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/sources/`, {
+                    method: 'POST',
+                    headers: { 
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(sourceData)
+                });
+
+                if (!response.ok) throw new Error('Erreur lors de la création');
+
+                showAlert('Source créée avec succès', 'success');
+                document.getElementById('sourceFormModal').remove();
+                document.getElementById('sourcesModal').remove();
+                await showSourcesManagement();
+                await loadStats();
+            } catch (error) {
+                showAlert(error.message, 'error');
+            }
+        }
+
+        async function updateSource(event, sourceId) {
+            event.preventDefault();
+            
+            const updateData = {
+                name: document.getElementById('editSourceName').value,
+                source_type: document.getElementById('editSourceType').value,  // ⚠️ source_type
+                url: document.getElementById('editSourceUrl').value || null
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/sources/${sourceId}`, {
+                    method: 'PUT',
+                    headers: { 
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(updateData)
+                });
+
+                if (!response.ok) throw new Error('Erreur lors de la modification');
+
+                showAlert('Source modifiée avec succès', 'success');
+                document.getElementById('sourceFormModal').remove();
+                document.getElementById('sourcesModal').remove();
+                await showSourcesManagement();
+            } catch (error) {
+                showAlert(error.message, 'error');
+            }
+        }
+
+        async function deleteSource(sourceId) {
+            if (!confirm('Êtes-vous sûr de vouloir supprimer cette source ?')) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/sources/${sourceId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!response.ok) throw new Error('Erreur lors de la suppression');
+
+                showAlert('Source supprimée avec succès', 'success');
+                document.getElementById('sourcesModal').remove();
+                await showSourcesManagement();
+                await loadStats();
+            } catch (error) {
+                showAlert(error.message, 'error');
+            }
+        }
+
+        async function showZonesManagement() {
+            try {
+                const response = await fetch(`${API_BASE}/zones/`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!response.ok) throw new Error('Erreur lors du chargement des zones');
+
+                const zones = await response.json();
+                
+                const modal = document.createElement('div');
+                modal.id = 'zonesModal';
+                modal.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: rgba(0,0,0,0.5);
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    z-index: 1000;
+                `;
+                
+                modal.innerHTML = `
+                    <div style="background: white; padding: 30px; border-radius: 15px; max-width: 900px; max-height: 80vh; overflow-y: auto; width: 90%;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h2>🗺️ Gestion des Zones</h2>
+                            <div>
+                                <button onclick="showCreateZoneForm()" class="btn btn-success btn-sm">➕ Ajouter</button>
+                                <button onclick="document.getElementById('zonesModal').remove()" class="btn btn-danger btn-sm" style="margin-left: 10px;">✕ Fermer</button>
+                            </div>
+                        </div>
+                        <table style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nom</th>
+                                    <th>Type</th>
+                                    <th>Latitude</th>
+                                    <th>Longitude</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${zones.map(zone => `
+                                    <tr>
+                                        <td>${zone.id}</td>
+                                        <td>${zone.name}</td>
+                                        <td><span class="source-badge source-openmeteo">${zone.type || 'Zone'}</span></td>
+                                        <td>${zone.latitude?.toFixed(4) || 'N/A'}</td>
+                                        <td>${zone.longitude?.toFixed(4) || 'N/A'}</td>
+                                        <td>
+                                            <button onclick='showEditZoneForm(${JSON.stringify(zone)})' class="btn btn-primary btn-sm">✏️</button>
+                                            <button onclick="deleteZone(${zone.id})" class="btn btn-danger btn-sm" style="margin-left: 5px;">🗑️</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                
+                document.body.appendChild(modal);
+            } catch (error) {
+                showAlert(error.message, 'error');
+            }
+        }
+
+        function showCreateZoneForm() {
+            const formHtml = `
+                <div id="zoneFormModal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: flex; justify-content: center; align-items: center; z-index: 1001;">
+                    <div style="background: white; padding: 30px; border-radius: 15px; max-width: 500px; width: 90%;">
+                        <h3 style="margin-bottom: 20px;">➕ Créer une Zone</h3>
+                        <form onsubmit="createZone(event)">
+                            <div class="form-group">
+                                <label>Nom</label>
+                                <input type="text" id="newZoneName" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Type</label>
+                                <input type="text" id="newZoneType" placeholder="Ville, Région, etc." required>
+                            </div>
+                            <div class="form-group">
+                                <label>Latitude</label>
+                                <input type="number" step="0.0001" id="newZoneLat" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Longitude</label>
+                                <input type="number" step="0.0001" id="newZoneLon" required>
+                            </div>
+                            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                                <button type="submit" class="btn btn-success">Créer</button>
+                                <button type="button" onclick="document.getElementById('zoneFormModal').remove()" class="btn btn-secondary">Annuler</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', formHtml);
+        }
+
+        function showEditZoneForm(zone) {
+            const formHtml = `
+                <div id="zoneFormModal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: flex; justify-content: center; align-items: center; z-index: 1001;">
+                    <div style="background: white; padding: 30px; border-radius: 15px; max-width: 500px; width: 90%;">
+                        <h3 style="margin-bottom: 20px;">✏️ Modifier la Zone #${zone.id}</h3>
+                        <form onsubmit="updateZone(event, ${zone.id})">
+                            <div class="form-group">
+                                <label>Nom</label>
+                                <input type="text" id="editZoneName" value="${zone.name}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Type</label>
+                                <input type="text" id="editZoneType" value="${zone.type || ''}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Latitude</label>
+                                <input type="number" step="0.0001" id="editZoneLat" value="${zone.latitude || ''}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Longitude</label>
+                                <input type="number" step="0.0001" id="editZoneLon" value="${zone.longitude || ''}" required>
+                            </div>
+                            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                                <button type="button" onclick="document.getElementById('zoneFormModal').remove()" class="btn btn-secondary">Annuler</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', formHtml);
+        }
+
+        async function createZone(event) {
+            event.preventDefault();
+            
+            const zoneData = {
+                name: document.getElementById('newZoneName').value,
+                zone_type: document.getElementById('newZoneType').value,  // ⚠️ zone_type au lieu de type
+                latitude: parseFloat(document.getElementById('newZoneLat').value),
+                longitude: parseFloat(document.getElementById('newZoneLon').value)
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/zones/`, {
+                    method: 'POST',
+                    headers: { 
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(zoneData)
+                });
+
+                if (!response.ok) throw new Error('Erreur lors de la création');
+
+                showAlert('Zone créée avec succès', 'success');
+                document.getElementById('zoneFormModal').remove();
+                document.getElementById('zonesModal').remove();
+                await showZonesManagement();
+                await loadStats();
+            } catch (error) {
+                showAlert(error.message, 'error');
+            }
+        }
+
+        async function updateZone(event, zoneId) {
+            event.preventDefault();
+            
+            const updateData = {
+                name: document.getElementById('editZoneName').value,
+                zone_type: document.getElementById('editZoneType').value,  // ⚠️ zone_type
+                latitude: parseFloat(document.getElementById('editZoneLat').value),
+                longitude: parseFloat(document.getElementById('editZoneLon').value)
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/zones/${zoneId}`, {
+                    method: 'PUT',
+                    headers: { 
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(updateData)
+                });
+
+                if (!response.ok) throw new Error('Erreur lors de la modification');
+
+                showAlert('Zone modifiée avec succès', 'success');
+                document.getElementById('zoneFormModal').remove();
+                document.getElementById('zonesModal').remove();
+                await showZonesManagement();
+            } catch (error) {
+                showAlert(error.message, 'error');
+            }
+        }
+
+        async function deleteZone(zoneId) {
+            if (!confirm('Êtes-vous sûr de vouloir supprimer cette zone ?')) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/zones/${zoneId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!response.ok) throw new Error('Erreur lors de la suppression');
+
+                showAlert('Zone supprimée avec succès', 'success');
+                document.getElementById('zonesModal').remove();
+                await showZonesManagement();
+                await loadStats();
+            } catch (error) {
+                showAlert(error.message, 'error');
+            }
+        }
+
+        async function exportData() {
+            try {
+                const params = new URLSearchParams({
+                    page: 1,
+                    per_page: 10000 // Export all
+                });
+
+                const type = document.getElementById('filterType').value;
+                if (type) params.append('type', type);
+                
+                const fromDate = document.getElementById('filterFromDate').value;
+                if (fromDate) params.append('from_date', fromDate);
+                
+                const toDate = document.getElementById('filterToDate').value;
+                if (toDate) params.append('to_date', toDate);
+
+                const response = await fetch(`${API_BASE}/indicators/?${params}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const result = await response.json();
+                
+                // Convertir en CSV
+                const csv = [
+                    ['Type', 'Valeur', 'Unité', 'Source', 'Zone', 'Date'],
+                    ...result.data.map(i => [
+                        i.type,
+                        i.value,
+                        i.unit,
+                        i.meta_data?.source || '',
+                        i.zone_id || '',
+                        new Date(i.timestamp).toISOString()
+                    ])
+                ].map(row => row.join(',')).join('\n');
+
+                // Télécharger
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `ecotrack-export-${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+                window.URL.revokeObjectURL(url);
+                
+                showAlert('Export réussi !', 'success');
+            } catch (error) {
+                showAlert('Erreur lors de l\'export', 'error');
+                console.error('Erreur export:', error);
+            }
+        }
+    </script>
+</body>
+</html>

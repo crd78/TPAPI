@@ -1,0 +1,53 @@
+EcoTrack - Documentation des Sources de Données
+1. Liste des Sources Utilisées
+Source 1 : Open-Meteo Air Quality API
+URL : https://air-quality-api.open-meteo.com/v1/air-quality
+
+Type : API REST publique gratuite
+
+Données collectées :
+
+PM10 (Particules fines de 10 micromètres)
+PM2.5 (Particules fines de 2.5 micromètres)
+Monoxyde de carbone (CO)
+Dioxyde d'azote (NO₂)
+Ozone (O₃)
+Fréquence : Données horaires avec historique sur 5 jours
+
+Format : JSON
+
+Source 2 : OpenWeather Air Pollution API
+URL : http://api.openweathermap.org/data/2.5/air_pollution
+
+Type : API REST avec clé API
+
+Données collectées :
+
+Index de qualité de l'air (AQI)
+PM10 et PM2.5
+CO, NO₂, SO₂, O₃, NH₃
+Fréquence : Temps réel
+
+Format : JSON
+
+2. Justification des Choix
+Pourquoi Open-Meteo ?
+Gratuit et sans limite stricte : Idéal pour un projet étudiant
+Données fiables : Basé sur des stations météorologiques officielles
+Historique disponible : Permet d'analyser les tendances sur plusieurs jours
+Simple d'utilisation : Aucune authentification requise
+Documentation claire : Facile à intégrer dans notre API
+Pourquoi OpenWeather ?
+Données en temps réel : Mesures actualisées continuellement
+Réputation établie : Service utilisé par des milliers d'applications
+Index AQI : Indicateur global simplifié de la qualité de l'air
+Large couverture : Données disponibles partout dans le monde
+Plus de polluants : Inclut SO₂ et NH₃ non disponibles ailleurs
+Critères Généraux de Sélection
+Les sources ont été choisies selon ces critères :
+
+Fiabilité : Données scientifiques validées et précises
+Accessibilité : APIs gratuites ou freemium pour développeurs
+Format standard : JSON facile à traiter
+Documentation : APIs bien documentées avec exemples
+Stabilité : Services maintenus et mis à jour régulièrement
